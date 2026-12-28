@@ -81,6 +81,19 @@ claude plugin validate .
 claude --plugin-dir plugins/flow
 ```
 
-Bump `version` in `plugins/flow/.claude-plugin/plugin.json` with every change
-that should reach installed copies; an install stays on its version until that
-changes.
+## Release
+
+An installed copy stays on its version until `version` in the plugin's
+`plugin.json` changes. release-please changes it; do not edit it by hand.
+
+It keeps one release PR open, with the next version and the plugin's
+`CHANGELOG.md` worked out from PR titles. From 0.1.0, `fix:` gives 0.1.1, and
+`feat:` or a breaking `feat!:` gives 0.2.0. Other types, and changes outside
+`plugins/`, release nothing. Merging the release PR is the release.
+
+A new plugin needs an entry in `release-please-config.json` and
+`.release-please-manifest.json`; `scripts/check_plugins.py` fails without it.
+
+The repo needs the release-please GitHub App, its id and key in the Actions
+secrets `RELEASE_PLEASE_APP_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`, and squash
+merging with "Pull request title" as the default message.

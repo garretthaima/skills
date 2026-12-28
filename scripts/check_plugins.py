@@ -4,7 +4,8 @@
 `claude plugin validate .` is the authoritative check; run it locally. This
 covers what breaks most often: bad JSON, a marketplace entry that does not match
 its plugin, a skill or agent with no usable frontmatter or a name that differs
-from its folder or file, and a reference to a file that is not in the plugin.
+from its folder or file, a reference to a file that is not in the plugin, and a
+plugin that release-please does not release or has at another version.
 
 It also flags a few obvious private details (a password, an email-style host,
 an IP address, an issue in another repo). That is a tripwire, not a review:
@@ -105,6 +106,27 @@ def check_plugin(plugin_dir, entry_name):
         check_text(reference, plugin_dir)
 
 
+def check_release(plugin_dir):
+    """An install only updates when `version` changes, and release-please changes it."""
+    folder = str(plugin_dir.relative_to(ROOT))
+    config_path = ROOT / "release-please-config.json"
+    versions_path = ROOT / ".release-please-manifest.json"
+    config, versions = load_json(config_path), load_json(versions_path)
+    manifest = load_json(plugin_dir / ".claude-plugin" / "plugin.json")
+    if config is None or versions is None or manifest is None:
+        return
+    settings = config.get("packages", {}).get(folder)
+    if settings is None:
+        fail(config_path, f"no entry for `{folder}`")
+    elif not any(
+        extra.get("path") == ".claude-plugin/plugin.json" and extra.get("jsonpath") == "$.version"
+        for extra in settings.get("extra-files", [])
+    ):
+        fail(config_path, f"`{folder}` does not update the version in plugin.json")
+    if versions.get(folder) != manifest.get("version"):
+        fail(versions_path, f"`{folder}` is not at the version in its plugin.json")
+
+
 def main():
     marketplace_path = ROOT / ".claude-plugin" / "marketplace.json"
     marketplace = load_json(marketplace_path)
@@ -124,6 +146,7 @@ def main():
                 fail(marketplace_path, f"source does not exist: {source}")
                 continue
             check_plugin(plugin_dir, entry.get("name"))
+            check_release(plugin_dir.resolve())
     if errors:
         print("\n".join(errors))
         return 1
