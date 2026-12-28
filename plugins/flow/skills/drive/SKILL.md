@@ -17,7 +17,8 @@ are in `${CLAUDE_PLUGIN_ROOT}/references/project-contract.md`.
 
 - A PR into the base branch with the title the repo's git rules ask for,
   `Closes #<n>`, a summary and a test plan.
-- An independent review with every finding fixed or answered.
+- An independent review with every `fold` finding fixed and every other
+  finding placed where its disposition says.
 - Every required check green on the PR's current head, and no other check left
   red without a reason.
 - Merged by the contract's method, issue closed, worktree and branch removed.
@@ -28,19 +29,23 @@ are in `${CLAUDE_PLUGIN_ROOT}/references/project-contract.md`.
   (`${CLAUDE_PLUGIN_ROOT}/skills/create-issue/SKILL.md`). For an epic, file
   each child when you reach it, not up front.
 - **One small issue: do it yourself**, in a worktree, meeting the same Done
-  list as the `flow:issue-owner` agent. No agents except the reviewer.
+  list and Limits as the `flow:issue-owner` agent, and giving the reviewer
+  your own **Noticed outside the issue** lines. No agents except the reviewer.
 - **Several issues, or a large one: one `flow:issue-owner` agent per issue**,
   at most three running at once. Give each the issue number and anything you
   know that the issue body does not say. Start issues that touch the same files
   one after the other, not together.
 - **Review is yours to dispatch**, never the author's: once the PR is open, run
-  `git fetch` and send `flow:code-reviewer` the worktree path and
-  `origin/<base>` as the base. The local base branch goes stale as this run
-  merges PRs, and the reviewer cannot fetch. Send findings back
+  `git fetch` and send `flow:code-reviewer` the worktree path,
+  `origin/<base>` as the base, the issue number, and the author's **Noticed
+  outside the issue** lines word for word. The local base branch goes stale
+  as this run merges PRs, and the reviewer cannot fetch. Send findings back
   to the same author agent (SendMessage; if it is gone, a fresh
   `flow:issue-owner` on the same worktree and PR), then have the changed parts
-  reviewed again.
-- **Clean means a parsed `verdict: READY` with nothing left to fix.** A
+  reviewed again. A re-check gets the same inputs, plus the last round's
+  `fold` findings and the author's latest **Noticed outside the issue** lines.
+- **Clean means a parsed `verdict: READY` with nothing left to fold and no
+  `owner` finding.** A
   reviewer reply with no json block gets one re-ask, then counts as
   `NEEDS_FIXES`. A reviewer's `needs_human`, or an agent that ended without its
   report, is a stopped item, never a pass.
@@ -59,12 +64,26 @@ file, update the second onto the base branch and let its checks run again
 first. After merging, confirm the PR reads `MERGED` and the issue closed, then
 remove the worktree and branch.
 
-**The fix round.** Every MEDIUM and LOW finding, and every INFO that is a small
-edit, goes back to the same author agent to fix in the same PR, under a `READY`
-verdict too. `flow:code-reviewer` re-checks the delta (never the author, never
-you). Review is clean when a re-check reads `READY` with nothing left to fix.
-An INFO that is no small edit goes in the handoff's **Caught, not filed**. A
-finding that changes the PR's scope gets a follow-up issue. Severities:
+**The fix round.** The reviewer gives every finding a disposition
+(`${CLAUDE_PLUGIN_ROOT}/references/finding-triage.md`), and its word on the
+author's deferred list replaces the author's. Act on each:
+
+- `fold`: back to the same author agent to fix in the same PR, under a `READY`
+  verdict too, and whether it is in the diff or outside it. The disposition is
+  the reviewer's call. Do not change it, and do not let the author answer a
+  `fold` in place of fixing it: an author who disagrees gets the reviewer's
+  ruling, which stands. A review that sets `needs_human` is a stopped item
+  first, and its folds wait for the owner.
+- `ask`: the handoff's **Untracked: file these?**, with its impact line. Do
+  not file it yourself during the run.
+- `park`: one comment on the PR listing the parked findings, and the handoff's
+  **Parked**. No issue, no question.
+- `owner`: a stopped item (below).
+
+`flow:code-reviewer` re-checks the delta and each `fold` from the last round
+(never the author, never you). A `fold` that was not fixed keeps the review
+open. Review is clean when a re-check reads `READY` with nothing left to fold
+and no `owner` finding. Severities:
 `${CLAUDE_PLUGIN_ROOT}/references/review-report-format.md`.
 
 **Never merge, and stop for the owner instead:**
@@ -80,7 +99,7 @@ finding that changes the PR's scope gets a follow-up issue. Severities:
   (`close-epic` does that);
 - anything under the contract's `## Never merge`.
 
-A stopped item does not stop the run: park it and carry on with the rest.
+A stopped item does not stop the run: set it aside and carry on with the rest.
 
 ## Reporting
 

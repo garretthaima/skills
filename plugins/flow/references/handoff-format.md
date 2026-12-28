@@ -30,7 +30,7 @@ stays terse. Depth goes below it.
 #<N>: <title>
 
 **Untracked: file these?**
-<finding>: <one line on why it matters>
+<finding>: <impact line>
 
 **Already tracked**
 #<N>: <finding, in your words>
@@ -47,6 +47,9 @@ At most three sentences.
 **Caught, not filed**
 <finding>: <why not> · <file:line, or a command that shows it>
 
+**Parked**
+<finding>: <impact line> · <file:line>
+
 **Cleanup**
 <exact command, or "Done.">
 ```
@@ -62,10 +65,17 @@ At most three sentences.
   is none. Never omit the block. An FYI goes below the rule.
 - **Follow-ups filed**: issues created this run, or `None.` Not issues you
   only commented on.
-- **Untracked: file these?**: real findings you did not file, with no open
-  issue and on no epic checklist. The owner says file or skip. `None.` when
-  empty. Something you investigated and found to be correct behaviour goes
-  under **Caught, not filed**.
+- **Untracked: file these?**: findings with the disposition `ask`
+  (`finding-triage.md`), with no open issue and on no epic checklist. Each
+  carries its impact line, so the owner can say file or skip without opening
+  the code. `None.` when empty, which is the usual case: a finding that could
+  have gone in an open PR should have, and one that does not clear the bar is
+  **Parked**. More than three here means
+  the bar was set too low; read each against it again first. A skill that
+  defines its own entries for this block (`docs-audit`'s unverified claims)
+  keeps them, and they do not count toward the three. Something you
+  investigated and found to be correct behaviour goes under **Caught, not
+  filed**.
 - **Already tracked**: findings that have an existing home, so the owner does
   not triage them again. Includes an unchecked line in an epic body (cite the
   epic). `None.` when empty.
@@ -76,11 +86,14 @@ At most three sentences.
 - **What shipped**: three sentences at most. The diff is on the PR.
 - **Verified**: what ran, with real numbers. Never "tests pass" without
   counts. Say what did not run.
-- **Caught, not filed**: findings you looked into and chose not to file. Each
-  entry carries a pointer the reader can check in under a minute: a `file:line`
+- **Caught, not filed**: things you looked into that turned out not to be
+  defects. Each entry carries a pointer the reader can check in under a minute: a `file:line`
   holding the rule that makes it correct, or a command that reproduces it. If
-  you cannot give a pointer, move the item to **Untracked: file these?**. Omit
-  the block when empty.
+  you cannot give a pointer, triage it as a finding instead. Omit the block
+  when empty.
+- **Parked**: real findings with the disposition `park`. One line each, no
+  question: the owner is not asked to decide anything. The same lines are in
+  one comment on the PR. Omit the block when empty.
 - **Cleanup**: the exact command, or `Done.`
 
 ## Hard rules
