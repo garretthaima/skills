@@ -10,28 +10,41 @@ Shared output contract for the review-type skills and agents in this plugin
 | -------- | ------- |
 | `CRITICAL` | Security hole, data loss, broken auth. Blocks everything |
 | `HIGH` | Must fix before merge or epic close |
-| `MEDIUM` | Should fix; in a branch or PR review, fixed in the same PR before merge |
-| `LOW` | Style or consistency; in a branch or PR review, fixed in the same PR before merge |
-| `INFO` | Observation; in a branch or PR review, fixed in the same PR when it is a small edit |
+| `MEDIUM` | Should fix |
+| `LOW` | Minor: little or no effect on a user |
+| `INFO` | Observation |
 
-In a branch or PR review, a follow-up issue is only for a finding that changes
-the PR's scope. A finding that needs the owner's judgment stops the PR for the
-owner. An epic closeout files follow-ups for its gaps.
+In a branch or PR review, "blocks" and "must fix" apply to a finding with the
+disposition `fold` or `owner`.
+
+Severity follows impact, not the kind of defect: a clear rule violation that no
+user can meet is `LOW`, and a small one that corrupts data is `HIGH`.
+
+In a branch or PR review, what happens to a finding is its disposition, not
+its severity: `fold` (fixed in this PR), `ask` (proposed to the owner as an
+issue), `park` (written down, nothing asked) or `owner` (stops the PR for the
+owner). The rule that picks one is `finding-triage.md`. An epic closeout files
+follow-ups for its gaps, and a docs audit fixes or files by its own gate:
+their findings carry no `impact` or `disposition`.
 
 ## Finding shape
 
-Fields: `severity`, `file`, `line`, `issue`, `fix`.
+Fields: `severity`, `file`, `line`, `issue`, `fix`, and in a branch or PR
+review also `impact` and `disposition`.
 
 - JSON keeps `file` (string) and `line` (integer) separate.
 - Markdown renders the location as `file:line`.
+- `impact` is the one line from `finding-triage.md`: reach, `harm` if any,
+  `seen` or `read`, then who meets it and how.
 
 ```json
-{ "severity": "HIGH", "file": "server/src/modules/foo/service.ts", "line": 42, "issue": "", "fix": "" }
+{ "severity": "HIGH", "file": "server/src/modules/foo/service.ts", "line": 42, "issue": "", "fix": "", "impact": "normal, seen: ", "disposition": "fold" }
 ```
 
 Markdown finding line:
 
 - **HIGH** `server/src/modules/foo/service.ts:42`: issue text. Fix: fix text.
+  Impact: impact line. Disposition: `fold`.
 
 When a finding enforces a written rule, cite the rule file, so the comment
 teaches the rule.
@@ -39,7 +52,8 @@ teaches the rule.
 ## Verdicts
 
 - Branch review: `READY` | `NEEDS_FIXES`. `READY` means no CRITICAL or HIGH
-  finding. A `READY` can still list MEDIUM, LOW and INFO findings.
+  finding with the disposition `fold` or `owner`. A `READY` can still list
+  findings to fold, and findings of any severity marked `ask` or `park`.
 - Epic closeout: `CLOSED` | `HELD_OPEN`.
 - Docs audit: `CLEAN` | `FINDINGS`.
 

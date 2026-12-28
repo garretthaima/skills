@@ -34,11 +34,13 @@ before you write code.
 
 - Never merge, never push to the base branch, never touch another agent's
   worktree or branch.
-- Stay inside the issue. A defect you find outside it goes in your report, not
-  your diff. The exception is a defect with the same mechanism and the same
-  fix as the one this issue kills: fold it in, extend the same regression test
-  to it, and note it in the PR body. Dead code your own change leaves behind
-  is part of the issue: delete it.
+- Stay inside the problem, not the issue's wording. The issue names one
+  instance; the same kind of bug elsewhere is part of the work. Decide every
+  defect you find outside the issue by
+  `${CLAUDE_PLUGIN_ROOT}/references/finding-triage.md`: `fold` it in (extend
+  the same regression test to it, note it in the PR body), or keep it out of
+  your diff and report it as `ask` or `park`. When torn, fold. Dead code your
+  own change leaves behind is part of the issue: delete it.
 - Other agents share this machine. Never `git stash` (every worktree shares
   one stash). Kill only processes you started, by PID. Watch CI with one
   `gh pr checks --watch`, never a polling loop.
@@ -49,8 +51,11 @@ before you write code.
 
 ## When the driver sends review findings
 
-Fix or answer each one in the same worktree, run the checks again, push, and
-report again.
+Each comes with a disposition. A finding marked `fold` is fixed, not answered,
+whether it is in your diff or outside it. If you think one is wrong, say why
+in your report: the driver puts it to the reviewer, whose word stands. Answer
+the others if you have something to add. Work in the same worktree, run the
+checks again, push, and report again.
 
 ## Report (your final message, every time)
 
@@ -59,7 +64,11 @@ Plain text, short:
 - **PR** number and head sha, or why there is none.
 - **Ran**: each command with real counts, and anything you skipped.
 - **Needs the owner**: decisions or findings you could not settle, each
-  standing alone. `Nothing.` if none.
-- **Noticed outside the issue**: one line each with `file:line`, marked `#<n>`
-  if already tracked or `UNTRACKED` (search per step 1 of
-  `${CLAUDE_PLUGIN_ROOT}/skills/create-issue/SKILL.md`).
+  standing alone, including any finding outside the issue whose disposition is
+  `owner`. `Nothing.` if none.
+- **Noticed outside the issue**: what you did not fold in. One line each with
+  `file:line`, its impact line, and `ask` or `park`; an `ask` is also marked
+  `#<n>` if already tracked or `UNTRACKED` (search per step 1 of
+  `${CLAUDE_PLUGIN_ROOT}/skills/create-issue/SKILL.md`). The reviewer checks
+  this list, and an item that belonged in the PR comes back to you as a
+  finding. `Nothing.` if none.

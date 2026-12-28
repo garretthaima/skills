@@ -70,6 +70,9 @@ Per `${CLAUDE_PLUGIN_ROOT}/references/review-report-format.md`:
 
 - one-line summary (branch, files changed);
 - verdict: `READY` or `NEEDS_FIXES`;
-- findings grouped by severity, each as **SEV** `file:line`: issue. Fix: fix;
+- findings grouped by severity, each as **SEV** `file:line`: issue. Fix: fix.
+  Impact: impact line. Disposition: `fold`, `ask`, `park` or `owner`, per
+  `${CLAUDE_PLUGIN_ROOT}/references/finding-triage.md`. A finding outside the
+  diff that is the same kind of bug as the branch's own work is `fold`;
 - check results with real counts;
 - next steps.
