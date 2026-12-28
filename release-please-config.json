@@ -1,0 +1,12 @@
+{
+    "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+    "release-type": "simple",
+    "bootstrap-sha": "6635bebec7afdcd966fc268f4b14efc6bc1a63ad",
+    "bump-minor-pre-major": true,
+    "packages": {
+        "plugins/flow": {
+            "component": "flow",
+            "extra-files": [{ "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }]
+        }
+    }
+}
