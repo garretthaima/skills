@@ -39,6 +39,12 @@ are in `${CLAUDE_PLUGIN_ROOT}/references/project-contract.md`.
   name it, so a run does not spend the driver's model on every author and
   reviewer. Where the plugin's agents are not loaded and you start them by
   hand, pass that model yourself.
+- **Mechanical rounds go to Sonnet**: pass that model when a round changes no
+  behaviour. A fix round that touches only comments, docs or dead test code;
+  bringing a branch up to date with the base when the conflict is not in
+  logic; a re-check whose delta is comments or docs only. Anything that writes
+  or judges behaviour stays on Opus: the first pass on an issue, a first
+  review, a fold that changes code, a re-check of code. When torn, Opus.
 - **Review is yours to dispatch**, never the author's: once the PR is open, run
   `git fetch` and send `flow:code-reviewer` the worktree path,
   `origin/<base>` as the base, the issue number, and the author's **Noticed
