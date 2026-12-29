@@ -1,7 +1,7 @@
 ---
 name: issue-owner
 description: Own one GitHub issue from research to an open, green PR. Code, tests, self-check. Use when the drive skill hands out an issue.
-model: inherit
+model: opus
 effort: high
 maxTurns: 300
 color: green

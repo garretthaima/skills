@@ -35,6 +35,10 @@ are in `${CLAUDE_PLUGIN_ROOT}/references/project-contract.md`.
   at most three running at once. Give each the issue number and anything you
   know that the issue body does not say. Start issues that touch the same files
   one after the other, not together.
+- **Agents run on Opus**, whatever model you run on: both agent definitions
+  name it, so a run does not spend the driver's model on every author and
+  reviewer. Where the plugin's agents are not loaded and you start them by
+  hand, pass that model yourself.
 - **Review is yours to dispatch**, never the author's: once the PR is open, run
   `git fetch` and send `flow:code-reviewer` the worktree path,
   `origin/<base>` as the base, the issue number, and the author's **Noticed
