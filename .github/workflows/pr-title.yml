@@ -2,9 +2,11 @@
 # title to work out the next version. So the title has to be well formed.
 name: PR title
 
-# Runs from main and never checks out the PR's code.
+# Not pull_request_target: GitHub blocks that event in public repos by default,
+# and the run fails at startup. A read-only token is all this check needs.
+# The workflow file comes from the PR, so a PR can change this check for itself.
 on:
-    pull_request_target:
+    pull_request:
         types: [opened, edited, reopened, synchronize]
 
 permissions:
