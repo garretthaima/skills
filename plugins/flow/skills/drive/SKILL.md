@@ -35,14 +35,27 @@ are in `${CLAUDE_PLUGIN_ROOT}/references/project-contract.md`.
   at most three running at once. Give each the issue number and anything you
   know that the issue body does not say. Start issues that touch the same files
   one after the other, not together.
+- **Agents run on Opus**, whatever model you run on: both agent definitions
+  name it, so a run does not spend the driver's model on every author and
+  reviewer. Where the plugin's agents are not loaded and you start them by
+  hand, pass that model yourself.
+- **Mechanical rounds go to Sonnet**: pass that model when a round changes no
+  behaviour. A fix round that touches only comments, docs or dead test code;
+  bringing a branch up to date with the base when the conflict is not in
+  logic; a re-check whose delta is comments or docs only. Anything that writes
+  or judges behaviour stays on Opus: the first pass on an issue, a first
+  review, a fold that changes code, a re-check of code. When torn, Opus.
+  A message to an agent cannot change its model, so a Sonnet round is a fresh
+  `flow:issue-owner` or `flow:code-reviewer` started with that model on the
+  same worktree and PR, given the findings and what the last round left.
 - **Review is yours to dispatch**, never the author's: once the PR is open, run
   `git fetch` and send `flow:code-reviewer` the worktree path,
   `origin/<base>` as the base, the issue number, and the author's **Noticed
   outside the issue** lines word for word. The local base branch goes stale
   as this run merges PRs, and the reviewer cannot fetch. Send findings back
-  to the same author agent (SendMessage; if it is gone, a fresh
-  `flow:issue-owner` on the same worktree and PR), then have the changed parts
-  reviewed again. A re-check gets the same inputs, plus the last round's
+  to the same author agent (SendMessage; if it is gone, or the round is a
+  mechanical one for Sonnet, a fresh `flow:issue-owner` on the same worktree
+  and PR), then have the changed parts reviewed again. A re-check gets the same inputs, plus the last round's
   `fold` findings and the author's latest **Noticed outside the issue** lines.
 - **Clean means a parsed `verdict: READY` with nothing left to fold and no
   `owner` finding.** A
@@ -68,7 +81,8 @@ remove the worktree and branch.
 (`${CLAUDE_PLUGIN_ROOT}/references/finding-triage.md`), and its word on the
 author's deferred list replaces the author's. Act on each:
 
-- `fold`: back to the same author agent to fix in the same PR, under a `READY`
+- `fold`: back to the author (the same agent, or a fresh one on Sonnet for a
+  mechanical round) to fix in the same PR, under a `READY`
   verdict too, and whether it is in the diff or outside it. The disposition is
   the reviewer's call. Do not change it, and do not let the author answer a
   `fold` in place of fixing it: an author who disagrees gets the reviewer's

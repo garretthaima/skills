@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Review a branch's diff against the repo's own rules and return findings with a verdict. Use when the drive skill needs an independent review of an open PR's branch.
-model: inherit
+model: opus
 effort: high
 tools: Read, Grep, Glob, Bash
 maxTurns: 80
